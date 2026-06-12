@@ -14,6 +14,8 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
+			// 文章分类：生活 / 学习笔记 / 技术文档。不填默认归为「生活」。
+			category: z.enum(['life', 'notes', 'tech']).default('life'),
 		}),
 });
 
