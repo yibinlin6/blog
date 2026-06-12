@@ -1,0 +1,31 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1>🪺 欢迎来到 Nest</h1>
+			<p>
+				这里是我的个人博客，记录学习笔记、技术写作和生活随想。我是林熠彬，
+				西安交通大学计算机科学与技术专业的本科生，研究兴趣集中在多模态大模型、具身智能与计算机视觉。
+			</p>
+			<p>
+				想了解更多关于我的信息，可以访问我的
+				<a href="https://yibinlin6.github.io/">个人主页</a>。
+			</p>
+			<p>
+				在 <a href="/blog">文章</a> 页面可以浏览我写下的内容。慢慢来，这个小窝会一点点丰富起来。
+			</p>
+		</main>
+		<Footer />
+	</body>
+</html>
