@@ -115,7 +115,6 @@ h2 { font-size: clamp(1.4rem, 1.85vw, 1.65rem); letter-spacing: -.035em; }
 	.action { min-height: 46px; padding-inline: 21px; gap: 12px; }
 	.text-link, .action { font-size: .9rem; }
 }
-@view-transition { navigation: auto; }
 @keyframes arrive {
 	from { opacity: 0; transform: translateY(9px); }
 }
