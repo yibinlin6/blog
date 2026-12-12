@@ -1,0 +1,31 @@
+---
+import { categories } from '../consts';
+import { minutesToRead, type Post } from '../posts';
+import FormattedDate from './FormattedDate.astro';
+import Icon from './Icon.astro';
+
+interface Props { post: Post }
+const { post } = Astro.props;
+---
+<div class="meta">
+	<span class="category">{categories[post.data.category]}</span>
+	<FormattedDate date={post.data.pubDate} />
+	<span class="duration"><Icon name="clock" size={15} />{minutesToRead(post)} 分钟阅读</span>
+</div>
+<style>
+	.meta, span { display: flex; align-items: center; }
+	.meta { gap: 16px; color: var(--muted); font-size: .875rem; flex-wrap: wrap; }
+	.category {
+		color: var(--accent);
+		font-weight: 500;
+		font-size: .82rem;
+		background: var(--soft-blue);
+		border-radius: 7px;
+		padding: 3px 10px;
+	}
+	.duration { gap: 6px; }
+	@media (max-width: 560px) {
+		.meta { gap: 12px; font-size: .8rem; }
+		.category { font-size: .78rem; }
+	}
+</style>

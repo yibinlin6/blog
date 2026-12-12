@@ -1,24 +1,35 @@
 ---
-import type { HTMLAttributes } from 'astro/types';
-
-type Props = HTMLAttributes<'a'>;
-
-const { href, class: className, ...props } = Astro.props;
-const pathname = Astro.url.pathname.replace(import.meta.env.BASE_URL, '');
-const subpath = pathname.match(/[^\/]+/g);
-const isActive = href === pathname || href === '/' + (subpath?.[0] || '');
+interface Props {
+	href: string;
+}
+const { href } = Astro.props;
+const active = href === '/' ? Astro.url.pathname === '/' : (Astro.url.pathname + '/').startsWith(href + '/');
 ---
-
-<a href={href} class:list={[className, { active: isActive }]} {...props}>
-	<slot />
-</a>
+<a href={href} aria-current={active ? 'page' : undefined}><slot /></a>
 <style>
 	a {
-		display: inline-block;
-		text-decoration: none;
+		display: grid;
+		align-items: center;
+		height: 44px;
+		position: relative;
+		font-size: .96rem;
+		font-weight: 500;
+		color: var(--text);
 	}
-	a.active {
-		font-weight: bolder;
-		text-decoration: underline;
+	a:hover, a[aria-current] { color: var(--ink); }
+	a[aria-current] { font-weight: 700; }
+	a::after {
+		content: '';
+		position: absolute;
+		bottom: 0;
+		width: 18px;
+		height: 3px;
+		border-radius: 4px;
+		background: var(--accent);
+		justify-self: center;
+		transform: scaleX(0);
+		transition: transform .3s var(--ease);
 	}
+	a[aria-current]::after, a:hover::after { transform: scaleX(1); }
+	@media(max-width: 600px) { a { font-size: .875rem; } }
 </style>

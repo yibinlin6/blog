@@ -1,192 +1,88 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
-import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import Page from '../../layouts/Page.astro';
+import PostList from '../../components/PostList.astro';
+import { categories } from '../../consts';
+import { sortedPosts } from '../../posts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
-
-// 顶部筛选按钮。value 对应 frontmatter 的 category，label 是页面显示的中文。
-const FILTERS = [
-	{ value: 'all', label: '全部' },
-	{ value: 'life', label: '生活' },
-	{ value: 'notes', label: '学习笔记' },
-	{ value: 'tech', label: '技术文档' },
-];
-const CATEGORY_LABELS: Record<string, string> = {
-	life: '生活',
-	notes: '学习笔记',
-	tech: '技术文档',
-};
+const posts = await sortedPosts();
+const filters = { all: '全部', ...categories };
 ---
+<Page title="博文">
+	<section class="wrap archive">
+		<h1 class="page-title">博文</h1>
+		<div class="bar">
+			<nav aria-label="按分类筛选">
+				{Object.entries(filters).map(([value, label]) => (
+					<button data-filter={value} aria-pressed={value === 'all'}>{label}</button>
+				))}
+			</nav>
+			<span class="count" aria-live="polite">共 {posts.length} 篇</span>
+		</div>
+		<PostList posts={posts} timeline />
+		<div class="empty" hidden={posts.length > 0}>
+			<p>这个分类还没有博文。</p>
+			<button class="text-link">查看全部博文</button>
+		</div>
+	</section>
+</Page>
+<script>
+	const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+	const list = document.querySelector<HTMLUListElement>('.archive .posts')!;
+	const items = list.querySelectorAll<HTMLElement>('[data-category]');
+	const empty = document.querySelector<HTMLElement>('.empty')!;
+	const count = document.querySelector<HTMLElement>('.count')!;
 
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 1100px;
-			}
-			.filters {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.6rem;
-				margin: 0 0 2.5rem;
-				padding: 0;
-				list-style: none;
-			}
-			.filters li {
-				margin: 0;
-			}
-			.filter-btn {
-				padding: 0.45rem 1.2rem;
-				border: 1px solid rgb(var(--gray-light));
-				border-radius: 999px;
-				background: #fff;
-				color: rgb(var(--gray-dark));
-				font-size: 0.95rem;
-				font-weight: 500;
-				line-height: 1;
-				cursor: pointer;
-				transition: 0.2s ease;
-			}
-			.filter-btn:hover {
-				border-color: var(--accent);
-				color: var(--accent);
-			}
-			.filter-btn.active {
-				background: var(--accent);
-				border-color: var(--accent);
-				color: #fff;
-				box-shadow: var(--box-shadow);
-			}
-			#post-list {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			#post-list li {
-				width: calc(50% - 1rem);
-			}
-			#post-list li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			#post-list li img {
-				margin-bottom: 0.5rem;
-				border-radius: 12px;
-				width: 100%;
-			}
-			#post-list li a {
-				display: block;
-			}
-			.badge {
-				display: inline-block;
-				margin-bottom: 0.4rem;
-				padding: 0.15rem 0.6rem;
-				border-radius: 999px;
-				background: rgba(var(--gray-light), 0.6);
-				color: rgb(var(--gray-dark));
-				font-size: 0.78rem;
-			}
-			.title {
-				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1.3;
-			}
-			.date {
-				margin: 0;
-				color: rgb(var(--gray));
-			}
-			#post-list li a:hover .title,
-			#post-list li a:hover .date {
-				color: var(--accent);
-			}
-			#post-list a:hover img {
-				box-shadow: var(--box-shadow);
-			}
-			.empty {
-				color: rgb(var(--gray));
-			}
-			@media (max-width: 720px) {
-				#post-list {
-					gap: 1em;
-				}
-				#post-list li {
-					width: 100%;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<section>
-				<ul class="filters">
-					{
-						FILTERS.map((f) => (
-							<li>
-								<button class="filter-btn" data-filter={f.value} type="button">
-									{f.label}
-								</button>
-							</li>
-						))
-					}
-				</ul>
-				<ul id="post-list">
-					{
-						posts.map((post) => (
-							<li data-category={post.data.category}>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<span class="badge">{CATEGORY_LABELS[post.data.category]}</span>
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-				<p id="empty-hint" class="empty" hidden>这个分类下还没有文章。</p>
-			</section>
-		</main>
-		<Footer />
-		<script>
-			const buttons = document.querySelectorAll<HTMLButtonElement>('.filter-btn');
-			const items = document.querySelectorAll<HTMLLIElement>('#post-list > li');
-			const emptyHint = document.getElementById('empty-hint');
+	function filter(category: string) {
+		let total = 0;
+		list.classList.toggle('timeline', category === 'all');
+		for (const button of buttons) {
+			button.setAttribute('aria-pressed', String(button.dataset.filter === category));
+		}
+		for (const item of items) {
+			item.hidden = category !== 'all' && item.dataset.category !== category;
+			if (!item.hidden) total++;
+		}
+		empty.hidden = total !== 0;
+		count.textContent = '共 ' + total + ' 篇';
+	}
 
-			function applyFilter(filter: string) {
-				let visible = 0;
-				items.forEach((li) => {
-					const show = filter === 'all' || li.dataset.category === filter;
-					li.hidden = !show;
-					if (show) visible++;
-				});
-				if (emptyHint) emptyHint.hidden = visible !== 0;
-				buttons.forEach((b) =>
-					b.classList.toggle('active', b.dataset.filter === filter),
-				);
-			}
+	function select(category: string) {
+		const url = new URL(location.href);
+		if (category === 'all') url.searchParams.delete('category');
+		else url.searchParams.set('category', category);
+		history.replaceState(history.state, '', url);
+		filter(category);
+	}
 
-			buttons.forEach((btn) => {
-				btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
-			});
-
-			applyFilter('all');
-		</script>
-	</body>
-</html>
+	buttons.forEach(button => button.addEventListener('click', () => select(button.dataset.filter!)));
+	empty.querySelector('button')!.addEventListener('click', () => {
+		select('all');
+		buttons[0].focus();
+	});
+	const initial = new URLSearchParams(location.search).get('category');
+	filter([...buttons].some(b => b.dataset.filter === initial) ? initial! : 'all');
+</script>
+<style>
+	.archive { margin-block: clamp(40px, 5.4vw, 84px) 84px; }
+	.bar, nav { display: flex; align-items: center; }
+	.bar { justify-content: space-between; margin: 34px 0 24px; }
+	nav { gap: 6px; }
+	nav button {
+		color: var(--text);
+		font-size: .95rem;
+		padding: 9px 19px;
+		border-radius: 999px;
+	}
+	nav button:hover { background: var(--wash); }
+	nav button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+	.count, .empty { color: var(--muted); font-size: .92rem; }
+	.empty { border-top: 1px solid var(--line); padding: 80px 0; text-align: center; animation: arrive .3s var(--ease); }
+	.empty button { color: var(--accent); font-size: inherit; }
+	.archive :global(li:not([hidden])) { animation: arrive .4s var(--ease); }
+	@media(max-width: 600px) {
+		.bar { margin-block: 26px 18px; }
+		nav { gap: 2px; }
+		nav button { padding: 9px min(3vw, 15px); font-size: .875rem; }
+		.count { display: none; }
+	}
+</style>

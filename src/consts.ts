@@ -1,5 +1,9 @@
-// Place any global data in this file.
-// You can import this data from anywhere in your site by using the `import` keyword.
+export const SITE_TITLE = 'Blog';
+export const SITE_DESCRIPTION = '林熠彬的个人博客，记录学习笔记、技术实践与生活随想。';
+export const GITHUB_URL = 'https://github.com/yibinlin6';
 
-export const SITE_TITLE = 'Nest';
-export const SITE_DESCRIPTION = '林熠彬的个人博客 · 笔记、技术写作与生活记录';
+export const categories = {
+	life: '生活',
+	notes: '学习笔记',
+	tech: '技术文档',
+} as const;

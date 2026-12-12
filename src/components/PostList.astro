@@ -1,0 +1,167 @@
+---
+import { Image } from 'astro:assets';
+import type { Post } from '../posts';
+import Icon from './Icon.astro';
+import PostMeta from './PostMeta.astro';
+
+interface Props { posts: Post[]; timeline?: boolean }
+const { posts, timeline = false } = Astro.props;
+// The archive runs backwards. Label the first post in a month and close each year below its last post.
+const monthLabel = new Intl.DateTimeFormat('en-US', { month: 'short', timeZone: 'UTC' });
+const dates = timeline ? posts.map(({ data }) => ({
+	month: data.pubDate.toISOString().slice(0, 7),
+	year: data.pubDate.getUTCFullYear(),
+})) : [];
+---
+<ul class:list={['posts', { timeline }]}>
+	{posts.map((post, index) => (
+		<li data-category={post.data.category}>
+			<a href={'/blog/' + post.id + '/'}>
+				{timeline && (
+					<span class="marker" aria-hidden="true">
+						{dates[index].month !== dates[index - 1]?.month && (
+							<time datetime={dates[index].month}>{monthLabel.format(post.data.pubDate)}</time>
+						)}
+					</span>
+				)}
+				{post.data.heroImage && (
+					<div class="cover">
+						<Image src={post.data.heroImage} alt="" widths={[360, 640, 960]} sizes="(max-width: 700px) 90vw, 320px" />
+					</div>
+				)}
+				<div class="details">
+					<PostMeta post={post} />
+					<h3>{post.data.title}</h3>
+					<p>{post.data.description}</p>
+				</div>
+				<span class="go"><Icon name="diagonal" size={21} /></span>
+			</a>
+			{timeline && dates[index].year !== dates[index + 1]?.year && (
+				<div class="year"><time datetime={String(dates[index].year)}>{dates[index].year}</time></div>
+			)}
+		</li>
+	))}
+</ul>
+<style>
+	ul { list-style: none; padding: 0; }
+	li { border-top: 1px solid var(--line); }
+	a { display: flex; align-items: center; gap: clamp(24px, 3vw, 44px); padding-block: 32px; }
+	.cover {
+		width: 27.5%;
+		flex-shrink: 0;
+		aspect-ratio: 1.8;
+		overflow: hidden;
+		border-radius: 16px;
+		background: var(--wash);
+	}
+	img { width: 100%; height: 100%; object-fit: cover; transition: transform .65s var(--ease); }
+	h3 { font-size: clamp(1.2rem, 1.76vw, 1.52rem); letter-spacing: -.025em; margin: 15px 0 10px; transition: color .2s; }
+	p { color: var(--muted); font-size: .95rem; line-height: 1.8; }
+	.go {
+		flex: none;
+		margin-left: auto;
+		width: 44px;
+		height: 44px;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		border: 1px solid var(--line);
+		transition: .25s var(--ease);
+	}
+	a:hover img { transform: scale(1.055); }
+	a:hover h3 { color: var(--accent); }
+	a:hover .go { color: var(--paper); background: var(--ink); transform: translate(2px,-2px); }
+
+	.marker, .year { display: none; }
+	.timeline:not(:empty) {
+		--year: 64px;
+		--month: 46px;
+		--inset: clamp(88px, 8.2vw, 112px);
+		--rail: color-mix(in srgb, var(--muted) 34%, var(--paper));
+		position: relative;
+		border-top: 1px solid var(--line);
+	}
+	.timeline::before {
+		content: '';
+		position: absolute;
+		left: calc(var(--year) / 2);
+		top: 0;
+		bottom: calc(var(--year) / 2);
+		width: 1px;
+		background: var(--rail);
+	}
+	.timeline li { border: 0; }
+	.timeline a { position: relative; padding-left: var(--inset); }
+	.timeline p { text-wrap: balance; }
+	.timeline .marker {
+		display: flex;
+		align-items: center;
+		position: absolute;
+		inset: 0 auto 0 0;
+		width: var(--inset);
+	}
+	.timeline .marker::before, .timeline .year::before {
+		content: '';
+		position: absolute;
+		left: calc(var(--year) / 2);
+		right: 0;
+		height: 1px;
+		background: var(--rail);
+		transition: background .25s;
+	}
+	.timeline .year { display: flex; position: relative; align-items: center; }
+	.timeline .year::before { background: var(--line); }
+	.timeline a:not(:has(.cover)) .marker::before { right: 14px; }
+	.marker time, .year time, .marker:not(:has(time))::after {
+		position: relative;
+		display: grid;
+		place-items: center;
+		border-radius: 50%;
+		aspect-ratio: 1;
+		font-weight: 600;
+	}
+	.year time {
+		width: var(--year);
+		font-size: 1rem;
+		letter-spacing: -.035em;
+		background: var(--ink);
+		color: var(--paper);
+	}
+	.marker time {
+		width: var(--month);
+		margin-left: calc((var(--year) - var(--month)) / 2);
+		background: var(--soft-blue);
+		border: 1px solid color-mix(in srgb, var(--accent) 26%, var(--paper));
+		font-size: .9rem;
+		color: var(--accent);
+		transition: background .25s, color .25s;
+	}
+	.marker:not(:has(time))::after {
+		content: '';
+		box-sizing: border-box;
+		width: 10px;
+		margin-left: calc(var(--year) / 2 - 5px);
+		background: var(--paper);
+		border: 2px solid var(--accent);
+	}
+	.timeline a:is(:hover, :focus-visible) .marker::before { background: var(--accent); }
+	.timeline a:is(:hover, :focus-visible) .marker time {
+		background: var(--accent);
+		color: var(--paper);
+	}
+	@media(max-width: 960px) {
+		.go { display: none; }
+		.cover { width: 31%; aspect-ratio: 1.5; }
+	}
+	@media(max-width: 700px) {
+		.timeline:not(:empty) { --year: 48px; --month: 36px; --inset: 62px; container-type: inline-size; }
+		.year time, .marker time { font-size: .78rem; }
+		.timeline h3 { font-size: clamp(1.08rem, 4.5vw, 1.2rem); }
+		.timeline a:not(:has(.cover)) .marker::before { right: 7px; }
+		.timeline a:has(.cover) .marker { height: calc((100cqi - var(--inset)) / 1.85); top: 22px; }
+		a { flex-direction: column; align-items: stretch; padding-block: 22px 30px; gap: 20px; }
+		.cover { width: 100%; aspect-ratio: 1.85; border-radius: 14px; }
+		h3 { margin-block: 12px 8px; line-height: 1.5; }
+		p { font-size: .91rem; }
+	}
+</style>

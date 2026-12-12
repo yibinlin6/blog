@@ -1,31 +1,92 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Footer from '../components/Footer.astro';
-import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
----
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import Particles from '../components/Particles.astro';
+import PostList from '../components/PostList.astro';
+import { sortedPosts } from '../posts';
 
-<!doctype html>
-<html lang="zh-CN">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🪺 欢迎来到 Nest</h1>
-			<p>
-				这里是我的个人博客，记录学习笔记、技术写作和生活随想。我是林熠彬，
-				西安交通大学计算机科学与技术专业的本科生，研究兴趣集中在多模态大模型、具身智能与计算机视觉。
-			</p>
-			<p>
-				想了解更多关于我的信息，可以访问我的
-				<a href="https://yibinlin6.github.io/">个人主页</a>。
-			</p>
-			<p>
-				在 <a href="/blog">文章</a> 页面可以浏览我写下的内容。慢慢来，这个小窝会一点点丰富起来。
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+const posts = (await sortedPosts()).slice(0, 3);
+---
+<Page>
+	<section class="hero" aria-labelledby="intro">
+		<div class="wrap hero-inner">
+			<div class="intro">
+				<h1 id="intro">Yibin Lin<span aria-hidden="true"></span></h1>
+				<p>你好，我是<strong>林熠彬</strong>，就读于西安交通大学。<br />在这里分享学习笔记、技术实践和生活随想。</p>
+				<div class="actions">
+					<a class="action" href="/blog">浏览博文 <Icon name="arrow" size={19} /></a>
+					<a class="text-link" href="/about">关于我 <Icon name="diagonal" size={16} /></a>
+				</div>
+			</div>
+			<Particles />
+		</div>
+	</section>
+	<section class="wrap latest">
+		<div class="section-head">
+			<h2>最新博文</h2>
+			<a class="text-link" href="/blog">全部博文 <Icon name="arrow" size={17} /></a>
+		</div>
+		<PostList posts={posts} />
+		{!posts.length && <p>还没有发布博文。</p>}
+	</section>
+</Page>
+<style>
+	.hero { overflow: clip; }
+	.hero-inner {
+		position: relative;
+		display: flex;
+		align-items: center;
+		min-height: clamp(450px, 37vw, 550px);
+	}
+	.intro {
+		position: relative;
+		z-index: 1;
+		padding-bottom: 8px;
+		animation: arrive .6s var(--ease);
+	}
+	h1 {
+		font-size: clamp(4.7rem, 8vw, 7.55rem);
+		font-weight: 625;
+		letter-spacing: -.047em;
+		line-height: 1.1;
+		margin-left: -.035em;
+	}
+	h1::first-letter { letter-spacing: -.02em; }
+	h1 span {
+		display: inline-block;
+		width: .155em;
+		height: .155em;
+		margin-left: .055em;
+		background: var(--accent);
+		border-radius: 50%;
+	}
+	.intro p {
+		font-size: clamp(1rem, 1.26vw, 1.14rem);
+		color: var(--text);
+		line-height: 1.95;
+		margin-top: 23px;
+	}
+	strong { font-weight: 700; color: var(--ink); }
+	.actions, .section-head { display: flex; align-items: center; }
+	.actions { gap: 31px; margin-top: 33px; }
+	.actions .text-link:hover :global(svg) { transform: translate(2px, -2px); }
+	.section-head { justify-content: space-between; margin-bottom: 16px; }
+	.section-head .text-link { font-size: .9rem; color: var(--text); }
+	.section-head .text-link:hover { color: var(--accent); }
+	.latest { margin-block: 26px clamp(36px, 5vw, 72px); }
+	@media (max-width: 980px) {
+		.intro { width: 50%; }
+		.intro p { text-wrap: balance; }
+		.intro br { display: none; }
+	}
+	@media (max-width: 760px) {
+		.hero-inner { flex-direction: column; align-items: stretch; min-height: auto; }
+		.intro { width: 100%; padding: clamp(35px, 8vw, 55px) 0 0; }
+		h1 { font-size: clamp(3.85rem, 16vw, 5.6rem); }
+		.intro p { font-size: clamp(.875rem, 4.15vw, 1rem); margin-top: 16px; line-height: 1.85; text-wrap: pretty; }
+		.intro br { display: initial; }
+		.actions { gap: 26px; margin-top: 24px; }
+		.latest { margin-top: 12px; }
+		.section-head { margin-bottom: 9px; }
+	}
+</style>

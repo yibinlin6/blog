@@ -1,0 +1,94 @@
+---
+import { categories } from '../consts';
+import { sortedPosts } from '../posts';
+import Icon from './Icon.astro';
+
+const posts = await sortedPosts();
+---
+<dialog aria-label="搜索博文" id="search">
+	<form method="dialog">
+		<Icon name="search" size={22} />
+		<input type="search" placeholder="搜索标题、摘要或分类" aria-label="搜索标题、摘要或分类" autofocus autocomplete="off" />
+		<button type="button" class="icon-button" aria-label="关闭搜索"><Icon name="close" size={18} /></button>
+	</form>
+	<div class="results">
+		<p aria-live="polite">全部博文 · {posts.length}</p>
+		{posts.map(({ data, id }) => (
+			<a href={'/blog/' + id + '/'} data-description={data.description}>
+				<span>{categories[data.category]}</span>
+				{data.title}
+				<Icon name="arrow" size={18} />
+			</a>
+		))}
+	</div>
+</dialog>
+<script>
+	const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+	const input = dialog.querySelector('input')!;
+	const links = [...dialog.querySelectorAll('a')];
+	const status = dialog.querySelector('p')!;
+
+	function filter() {
+		const term = input.value.trim().toLowerCase();
+		let count = 0;
+		for (const link of links) {
+			link.hidden = !(link.textContent + ' ' + link.dataset.description).toLowerCase().includes(term);
+			if (!link.hidden) count++;
+		}
+		status.textContent = count ? (term ? '搜索结果' : '全部博文') + ' · ' + count : '没有找到相关博文';
+	}
+
+	function openSearch() {
+		input.value = '';
+		filter();
+		dialog.showModal();
+		input.focus();
+	}
+	document.getElementById('find')!.addEventListener('click', openSearch);
+	input.addEventListener('input', filter);
+	dialog.querySelector('form')!.addEventListener('submit', (event) => {
+		event.preventDefault();
+		links.find(link => !link.hidden)?.click();
+	});
+	dialog.querySelector('button')!.addEventListener('click', () => dialog.close());
+	dialog.addEventListener('click', event => {
+		if (event.target === dialog || (event.target as Element).closest('a')) dialog.close();
+	});
+	document.addEventListener('keydown', event => {
+		if (event.isComposing) return;
+		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+			event.preventDefault();
+			if (dialog.open) dialog.close();
+			else openSearch();
+		}
+		if (!dialog.open || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+		event.preventDefault();
+		const options = [input, ...links.filter(link => !link.hidden)];
+		const index = options.findIndex(el => el === document.activeElement);
+		options[(index + (event.key === 'ArrowDown' ? 1 : -1) + options.length) % options.length].focus();
+	});
+</script>
+<style>
+	:global(html:has(#search[open])) { overflow: hidden; }
+	dialog {
+		background: var(--paper);
+		padding: 0;
+		border: 1px solid var(--line);
+		color: var(--ink);
+		width: min(92vw, 580px);
+		margin: 16svh auto auto;
+		border-radius: 22px;
+		box-shadow: 0 24px 90px rgb(12 23 50 / 15%);
+	}
+	dialog[open] { animation: arrive .24s var(--ease); }
+	dialog::backdrop { background: #1216274a; backdrop-filter: blur(6px); }
+	form, a { display: flex; align-items: center; gap: 14px; }
+	form { padding: 12px 14px 12px 24px; border-bottom: 1px solid var(--line); }
+	input { flex: 1; width: 0; outline: none; }
+	.results { padding: 16px 12px; max-height: 55svh; overflow: auto; }
+	p { color: var(--muted); font-size: .83rem; padding: 2px 12px 10px; }
+	a { padding: 14px 12px; font-size: .94rem; border-radius: 10px; }
+	span { flex-shrink: 0; color: var(--accent); font-size: .85rem; }
+	a :global(svg) { margin-left: auto; }
+	a:hover, a:focus-visible { background: var(--wash); outline: none; }
+</style>

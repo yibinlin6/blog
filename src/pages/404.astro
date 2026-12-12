@@ -1,0 +1,16 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+---
+<Page title="没有找到页面">
+	<div class="wrap">
+		<h1 class="page-title">404</h1>
+		<p>这个页面不存在，去看看其他博文吧。</p>
+		<a class="action" href="/blog">浏览博文 <Icon name="arrow" size={18} /></a>
+	</div>
+</Page>
+<style>
+	.wrap { text-align: center; margin-block: 15vh; }
+	h1 { font-size: clamp(5rem, 13vw, 10rem); }
+	p { color: var(--text); margin-block: 10px 32px; }
+</style>

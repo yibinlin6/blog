@@ -1,0 +1,36 @@
+---
+import Icon from './Icon.astro';
+---
+<div class="art">
+	<canvas aria-hidden="true"></canvas>
+	<button id="motion" class="icon-button" aria-label="暂停粒子动画" title="暂停粒子动画" hidden>
+		<span class="pause"><Icon name="pause" size={18} /></span>
+		<span class="play"><Icon name="play" size={17} /></span>
+	</button>
+</div>
+<script>
+	import { animateParticles } from '../particles';
+	const art = document.querySelector<HTMLElement>('.art')!;
+	animateParticles(art.querySelector('canvas')!, art.querySelector('button')!);
+</script>
+<style>
+	.art { position: absolute; inset: 0; pointer-events: none; }
+	canvas { position: absolute; top: 0; left: calc(50% - 50vw); width: 100vw; height: 100%; }
+	button {
+		pointer-events: auto;
+		position: absolute;
+		right: 0;
+		bottom: 26px;
+		color: var(--muted);
+		width: 35px;
+		height: 35px;
+		border: 1px solid var(--line);
+		background: color-mix(in srgb, var(--paper) 82%, transparent);
+	}
+	.play, .paused .pause { display: none; }
+	.paused .play { display: block; }
+	@media (max-width: 760px) {
+		.art { position: relative; height: clamp(245px, 73vw, 350px); margin-top: 4px; }
+		button { bottom: 12px; }
+	}
+</style>
