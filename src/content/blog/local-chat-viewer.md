@@ -1,5 +1,5 @@
 ---
-title: '微信 4.x & QQNT 本地聊天记录查看器：原理、用法与避坑记录'
+title: '微信 4.x & QQNT 本地聊天记录查看器'
 description: '基于 yeliqin666 分享的微信 4.x 本地查看器，用反重力扩展了 QQNT 9.9.x 支持。介绍工具的构成与输入输出、为什么推荐通过本地 API 或导出 TXT/CSV 喂给 AI，以及日常用法、修掉的两个小 Bug 和隐私说明。'
 pubDate: '2026-12-13'
 category: 'tech'
@@ -27,7 +27,7 @@ heroImage: '../../assets/local-chat-viewer/cover-pipeline.jpg'
 | **启动入口** | `start.bat`、`start.ps1`、`path_utils.py` | 命令行参数、客户端数据路径 | 检查 Python 依赖，自动定位微信和 QQ 的数据目录，按顺序串起提钥、解密和启动服务。 |
 | **只读提钥** | `extract_keys_v4.py`、`extract_keys_qq.py` | 已登录的微信 / QQ 进程 | 只读获取本地数据库密钥，保存到工具根目录的 `wx4_keys.json` 和 `qq_keys.json`。 |
 | **副本解密** | `decrypt_final_v4.py`、`decrypt_qq.py` | 密钥文件 + 原加密数据库 | 先拷贝原库快照再解密（不改原文件），输出**明文 SQLite 数据库（`*.decrypted.db`）**。 |
-| **查询与接口** | `models.py`、`db_service.py`、`qq_db_service.py`、`api_server.py` | `*.decrypted.db` | 把微信和 QQ 的聊天记录统一解析成易读格式，提供 `127.0.0.1:5050` 本地接口，并**每 5 秒自动捕捉新消息并刷新**。 |
+| **查询与接口** | `models.py`、`db_service.py`、`qq_db_service.py`、`api_server.py` | 明文解密库 | 把微信和 QQ 的聊天记录统一解析成易读格式，提供 `127.0.0.1:5050` 本地接口，并**每 5 秒自动捕捉新消息并刷新**。 |
 | **本地网页** | `web/index.html`、`web/vendor/*` | 本地接口返回的 JSON | 离线版 Vue 3 + Element Plus 单页界面，支持切换微信/QQ、搜索、筛选和一键导出 **CSV / TXT**。 |
 
 ### 1. 解密出来的文件存在哪？会越积越多吗？
