@@ -3,7 +3,7 @@
 **博客**　<https://blog-94s.pages.dev/><br>
 **个人主页**　<https://yibinlin6.github.io/>
 
-我在这里整理学习笔记，分享做项目时遇到的问题和解决办法，偶尔也写写篮球赛后的感想。
+这是我的博客。
 
 [按时间浏览博文](https://blog-94s.pages.dev/blog/) · [订阅 RSS](https://blog-94s.pages.dev/rss.xml)
 
