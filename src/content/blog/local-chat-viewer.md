@@ -8,6 +8,17 @@ heroImage: '../../assets/local-chat-viewer/cover-pipeline.jpg'
 
 这个便携小工具最早的微信 4.x 底座，由 [yeliqin666](https://github.com/yeliqin666) 分享。我让反重力顺手加上了 QQNT 9.9.x 的数据读取与解析能力，并把微信和 QQ 统一放进了同一个本机 Web 页面和接口里——整个扩展过程非常丝滑，没遇到半点卡顿。
 
+<div style="background: var(--wash); border: 1px solid var(--line); border-radius: 14px; padding: 1.15rem 1.35rem; margin: 1.5rem 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+  <div style="min-width: 220px;">
+    <p style="margin: 0; font-weight: 600; color: var(--ink); line-height: 1.4;">yibinlin6 / Chat-history-reader</p>
+    <p style="margin: 0.25rem 0 0 0; font-size: 0.86em; color: var(--muted); line-height: 1.4;">Windows 10/11 x64 · Python 3.10+ · 支持微信 4.x &amp; QQNT 9.9.x</p>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center;">
+    <a href="https://github.com/yibinlin6/Chat-history-reader/archive/refs/heads/main.zip" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: var(--accent); color: var(--paper); padding: 0.45rem 1rem; border-radius: 8px; font-weight: 600; font-size: 0.88em; line-height: 1.5; text-decoration: none;">下载 ZIP 压缩包</a>
+    <a href="https://github.com/yibinlin6/Chat-history-reader" target="_blank" rel="noopener noreferrer" style="display: inline-block; background: var(--paper); color: var(--ink); border: 1px solid var(--line); padding: 0.45rem 1rem; border-radius: 8px; font-weight: 500; font-size: 0.88em; line-height: 1.5; text-decoration: none;">GitHub 仓库</a>
+  </div>
+</div>
+
 ---
 
 ## 一、为什么原来读不了，现在是怎么解决的？
@@ -61,6 +72,13 @@ heroImage: '../../assets/local-chat-viewer/cover-pipeline.jpg'
 ### 2. 日常怎么用？
 
 - **环境要求**：Windows 10 / 11 x64，Python 3.10+。
+- **获取工具**：点击上方按钮直接下载 ZIP 解压，或通过终端拉取仓库：
+
+```powershell
+git clone https://github.com/yibinlin6/Chat-history-reader.git
+cd Chat-history-reader
+```
+
 - **首次使用**：保持微信 4.x 和/或 QQNT 9.9.x 处于**已登录状态**，右键 `start.bat`（必要时以管理员身份运行），把密钥提取并保存到 `wx4_keys.json` / `qq_keys.json`。
 - **以后日常使用**：只要密钥文件还在，想查记录时**直接双击一次 `start.bat`**（或在终端跑 `.\start.ps1`）就行——哪怕没开微信/QQ 或没登录，也能直接翻截至上次关闭时的历史记录；如果客户端在线，**启动后后台每 5 秒会自动捕捉最新消息并刷新**，看完直接关掉终端窗口即可。
 
